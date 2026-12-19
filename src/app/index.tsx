@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { memo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ElapsedTimer } from '@/components/ElapsedTimer';
@@ -14,6 +15,7 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useJourney } from '@/context/journey-context';
+import { useTheme } from '@/hooks/use-theme';
 import { useRankIndex } from '@/hooks/use-rank-index';
 import { useRankUnlock } from '@/hooks/use-rank-unlock';
 import { getRankByIndex } from '@/lib/progression';
@@ -32,6 +34,7 @@ const CharacterStage = memo(function CharacterStage({
 });
 
 export default function HomeScreen() {
+  const theme = useTheme();
   const { journey, renameHabit, resetJourney } = useJourney();
   const rankIndex = useRankIndex(journey?.startedAtMs ?? 0);
   const { pendingRank, dismissUnlock } = useRankUnlock(journey?.startedAtMs ?? 0);
@@ -67,7 +70,7 @@ export default function HomeScreen() {
             />
           </View>
 
-          <View style={styles.hero}>
+          <Animated.View entering={FadeIn.duration(320)} style={styles.hero}>
             <CharacterStage rankIndex={rankIndex} />
             <ThemedText type="smallBold" style={styles.rankName}>
               {rank.name}
@@ -75,14 +78,14 @@ export default function HomeScreen() {
             <ThemedText themeColor="textSecondary" type="small" style={styles.habit}>
               {journey.habitName}
             </ThemedText>
-          </View>
+          </Animated.View>
 
           <ElapsedTimer startedAtMs={journey.startedAtMs} />
 
           <Pressable
             accessibilityRole="button"
             onPress={() => router.push('/collection')}
-            style={styles.collectionBtn}>
+            style={[styles.collectionBtn, { backgroundColor: theme.backgroundElement }]}>
             <ThemedText type="smallBold">Collection</ThemedText>
           </Pressable>
         </SafeAreaView>
