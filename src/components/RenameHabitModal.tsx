@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Modal, StyleSheet, TextInput, View } from 'react-native';
 
 import { PrimaryButton } from '@/components/primary-button';
@@ -14,16 +14,14 @@ type RenameHabitModalProps = {
   onSave: (name: string) => Promise<void>;
 };
 
-export function RenameHabitModal({ visible, initialName, onClose, onSave }: RenameHabitModalProps) {
+function RenameHabitForm({
+  initialName,
+  onClose,
+  onSave,
+}: Omit<RenameHabitModalProps, 'visible'>) {
   const theme = useTheme();
   const [name, setName] = useState(initialName);
   const [busy, setBusy] = useState(false);
-
-  useEffect(() => {
-    if (visible) {
-      setName(initialName);
-    }
-  }, [visible, initialName]);
 
   const save = async () => {
     const trimmed = name.trim();
@@ -40,27 +38,35 @@ export function RenameHabitModal({ visible, initialName, onClose, onSave }: Rena
   };
 
   return (
+    <ThemedView type="backgroundElement" style={styles.card}>
+      <ThemedText type="smallBold">Rename habit</ThemedText>
+      <TextInput
+        value={name}
+        onChangeText={setName}
+        maxLength={80}
+        autoFocus
+        style={[
+          styles.input,
+          {
+            color: theme.text,
+            backgroundColor: theme.background,
+            borderColor: theme.backgroundSelected,
+          },
+        ]}
+      />
+      <PrimaryButton label="Save" disabled={busy || !name.trim()} onPress={save} />
+      <PrimaryButton label="Cancel" variant="secondary" onPress={onClose} />
+    </ThemedView>
+  );
+}
+
+export function RenameHabitModal({ visible, initialName, onClose, onSave }: RenameHabitModalProps) {
+  return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
       <View style={styles.backdrop}>
-        <ThemedView type="backgroundElement" style={styles.card}>
-          <ThemedText type="smallBold">Rename habit</ThemedText>
-          <TextInput
-            value={name}
-            onChangeText={setName}
-            maxLength={80}
-            autoFocus
-            style={[
-              styles.input,
-              {
-                color: theme.text,
-                backgroundColor: theme.background,
-                borderColor: theme.backgroundSelected,
-              },
-            ]}
-          />
-          <PrimaryButton label="Save" disabled={busy || !name.trim()} onPress={save} />
-          <PrimaryButton label="Cancel" variant="secondary" onPress={onClose} />
-        </ThemedView>
+        {visible ? (
+          <RenameHabitForm key={initialName} initialName={initialName} onClose={onClose} onSave={onSave} />
+        ) : null}
       </View>
     </Modal>
   );

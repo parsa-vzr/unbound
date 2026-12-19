@@ -1,11 +1,8 @@
-import { Pressable, StyleSheet, type PressableProps } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Pressable, StyleSheet, type PressableProps, type ViewStyle } from 'react-native';
 
 import { ThemedText } from '@/components/themed-text';
 import { Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-
-const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
 type PrimaryButtonProps = PressableProps & {
   label: string;
@@ -17,40 +14,24 @@ export function PrimaryButton({
   variant = 'primary',
   disabled,
   style,
-  onPressIn,
-  onPressOut,
   ...rest
 }: PrimaryButtonProps) {
   const theme = useTheme();
-  const scale = useSharedValue(1);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
-
   const isPrimary = variant === 'primary';
 
   return (
-    <AnimatedPressable
+    <Pressable
       accessibilityRole="button"
       disabled={disabled}
-      style={[
+      style={({ pressed }) => [
         styles.base,
         {
           backgroundColor: isPrimary ? theme.text : theme.backgroundElement,
-          opacity: disabled ? 0.45 : 1,
+          opacity: disabled ? 0.45 : pressed ? 0.88 : 1,
+          transform: [{ scale: pressed ? 0.98 : 1 }],
         },
-        animatedStyle,
-        style,
+        style as ViewStyle,
       ]}
-      onPressIn={(e) => {
-        scale.value = withTiming(0.97, { duration: 80 });
-        onPressIn?.(e);
-      }}
-      onPressOut={(e) => {
-        scale.value = withTiming(1, { duration: 120 });
-        onPressOut?.(e);
-      }}
       {...rest}>
       <ThemedText
         type="smallBold"
@@ -60,7 +41,7 @@ export function PrimaryButton({
         }}>
         {label}
       </ThemedText>
-    </AnimatedPressable>
+    </Pressable>
   );
 }
 

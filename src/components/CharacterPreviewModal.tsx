@@ -1,4 +1,4 @@
-import { Modal, Pressable, StyleSheet, View } from 'react-native';
+import { Modal, Pressable, StyleSheet } from 'react-native';
 
 import { PixelCharacter } from '@/components/PixelCharacter';
 import { PrimaryButton } from '@/components/primary-button';

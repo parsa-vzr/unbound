@@ -16,7 +16,7 @@ type RankProgressProps = {
 
 function RankProgressInner({ progress, nextRankIndex, elapsedMs }: RankProgressProps) {
   const theme = useTheme();
-  const accent = theme.accent ?? theme.text;
+  const accent = theme.accent;
 
   if (nextRankIndex === null) {
     return (
