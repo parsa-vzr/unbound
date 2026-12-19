@@ -101,7 +101,7 @@ export function JourneyProvider({ children }: PropsWithChildren) {
         habitName,
         startedAtMs,
         hasCompletedOnboarding: true,
-        lastCelebratedRankIndex: -1,
+        lastCelebratedRankIndex: 0,
       };
       await persist(record);
     },

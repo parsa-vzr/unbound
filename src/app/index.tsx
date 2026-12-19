@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { memo } from 'react';
+import { memo, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -7,11 +7,15 @@ import { ElapsedTimer } from '@/components/ElapsedTimer';
 import { HomeMenu } from '@/components/HomeMenu';
 import { JourneyGate } from '@/components/journey-gate';
 import { PixelCharacter } from '@/components/PixelCharacter';
+import { RankUnlockModal } from '@/components/RankUnlockModal';
+import { RenameHabitModal } from '@/components/RenameHabitModal';
+import { ResetJourneyModal } from '@/components/ResetJourneyModal';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useJourney } from '@/context/journey-context';
 import { useRankIndex } from '@/hooks/use-rank-index';
+import { useRankUnlock } from '@/hooks/use-rank-unlock';
 import { getRankByIndex } from '@/lib/progression';
 
 const CharacterStage = memo(function CharacterStage({
@@ -28,13 +32,28 @@ const CharacterStage = memo(function CharacterStage({
 });
 
 export default function HomeScreen() {
-  const { journey } = useJourney();
+  const { journey, renameHabit, resetJourney } = useJourney();
   const rankIndex = useRankIndex(journey?.startedAtMs ?? 0);
+  const { pendingRank, dismissUnlock } = useRankUnlock(journey?.startedAtMs ?? 0);
+
+  const [renameOpen, setRenameOpen] = useState(false);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetFading, setResetFading] = useState(false);
 
   if (!journey) {
     return null;
   }
+
   const rank = getRankByIndex(rankIndex);
+
+  const handleReset = async () => {
+    setResetFading(true);
+    await resetJourney(Date.now());
+    setTimeout(() => {
+      setResetFading(false);
+      setResetOpen(false);
+    }, 520);
+  };
 
   return (
     <JourneyGate>
@@ -42,7 +61,10 @@ export default function HomeScreen() {
         <SafeAreaView style={styles.safe}>
           <View style={styles.header}>
             <View style={styles.headerSpacer} />
-            <HomeMenu onRename={() => {}} onReset={() => {}} />
+            <HomeMenu
+              onRename={() => setRenameOpen(true)}
+              onReset={() => setResetOpen(true)}
+            />
           </View>
 
           <View style={styles.hero}>
@@ -65,6 +87,28 @@ export default function HomeScreen() {
           </Pressable>
         </SafeAreaView>
       </ThemedView>
+
+      {pendingRank ? (
+        <RankUnlockModal
+          rank={pendingRank}
+          visible
+          onDismiss={dismissUnlock}
+        />
+      ) : null}
+
+      <RenameHabitModal
+        visible={renameOpen}
+        initialName={journey.habitName}
+        onClose={() => setRenameOpen(false)}
+        onSave={renameHabit}
+      />
+
+      <ResetJourneyModal
+        visible={resetOpen}
+        fadingOut={resetFading}
+        onClose={() => setResetOpen(false)}
+        onConfirm={handleReset}
+      />
     </JourneyGate>
   );
 }
