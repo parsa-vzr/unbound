@@ -45,8 +45,9 @@ export default function RootLayout() {
             headerShown: false,
             contentStyle: { backgroundColor: colors.background },
             animation: 'fade',
-          }}
-        />
+          }}>
+          <Stack.Screen name="collection" options={{ animation: 'slide_from_right' }} />
+        </Stack>
       </ThemeProvider>
     </JourneyProvider>
   );

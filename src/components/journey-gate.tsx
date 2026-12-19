@@ -1,5 +1,6 @@
 import { Redirect, type Href } from 'expo-router';
-import { ActivityIndicator, StyleSheet, type PropsWithChildren } from 'react-native';
+import { type PropsWithChildren } from 'react';
+import { ActivityIndicator, StyleSheet } from 'react-native';
 
 import { ThemedView } from '@/components/themed-view';
 import { useJourney } from '@/context/journey-context';
