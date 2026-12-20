@@ -43,7 +43,6 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     alignItems: 'center',
     gap: Spacing.two,
-    paddingHorizontal: Spacing.four,
   },
   daysRow: {
     alignItems: 'center',
@@ -62,10 +61,10 @@ const styles = StyleSheet.create({
     letterSpacing: 4,
   },
   hms: {
-    fontSize: 20,
+    fontSize: 18,
     fontFamily: Fonts.mono,
     fontWeight: '500',
     letterSpacing: 2,
-    marginBottom: Spacing.two,
+    opacity: 0.85,
   },
 });

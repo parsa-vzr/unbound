@@ -16,13 +16,14 @@ type RankProgressProps = {
 
 function RankProgressInner({ progress, nextRankIndex, elapsedMs }: RankProgressProps) {
   const theme = useTheme();
-  const accent = theme.accent;
 
   if (nextRankIndex === null) {
     return (
-      <ThemedText themeColor="textSecondary" type="small" style={styles.label}>
-        Max rank. Absolute menace.
-      </ThemedText>
+      <View style={styles.wrap}>
+        <ThemedText themeColor="textSecondary" type="small" style={styles.milestone}>
+          Max rank — absolute menace.
+        </ThemedText>
+      </View>
     );
   }
 
@@ -32,24 +33,41 @@ function RankProgressInner({ progress, nextRankIndex, elapsedMs }: RankProgressP
 
   const remainingLabel =
     remainingDays >= 1
-      ? `${Math.ceil(remainingDays)} day${Math.ceil(remainingDays) === 1 ? '' : 's'}`
-      : `${Math.ceil(remainingMs / (60 * 60 * 1000))}h`;
+      ? `${Math.ceil(remainingDays)}d left`
+      : `${Math.ceil(remainingMs / (60 * 60 * 1000))}h left`;
+
+  const progressPct = Math.min(100, Math.max(0, progress * 100));
 
   return (
     <View style={styles.wrap}>
-      <View style={[styles.track, { backgroundColor: theme.backgroundElement }]}>
+      <View style={styles.row}>
+        <View style={styles.nextBlock}>
+          <ThemedText themeColor="textSecondary" type="small" style={styles.kicker}>
+            Next rank
+          </ThemedText>
+          <ThemedText type="smallBold" style={styles.nextName}>
+            {next.name}
+          </ThemedText>
+        </View>
+        <ThemedText style={[styles.remaining, { color: theme.accent }]} type="smallBold">
+          {remainingLabel}
+        </ThemedText>
+      </View>
+
+      <View style={[styles.track, { backgroundColor: theme.backgroundSelected }]}>
         <View
           style={[
             styles.fill,
             {
-              backgroundColor: accent,
-              width: `${Math.min(100, Math.max(0, progress * 100))}%`,
+              backgroundColor: theme.accent,
+              width: `${progressPct}%`,
             },
           ]}
         />
       </View>
-      <ThemedText themeColor="textSecondary" type="small" style={styles.label}>
-        Next: {next.name} · {formatMilestoneDays(next.unlockAfterMs)} · {remainingLabel} left
+
+      <ThemedText themeColor="textSecondary" type="small" style={styles.milestone}>
+        Unlocks at {formatMilestoneDays(next.unlockAfterMs)}
       </ThemedText>
     </View>
   );
@@ -62,16 +80,38 @@ const styles = StyleSheet.create({
     alignSelf: 'stretch',
     gap: Spacing.two,
   },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'flex-end',
+    justifyContent: 'space-between',
+    gap: Spacing.two,
+  },
+  nextBlock: {
+    flex: 1,
+    gap: 2,
+  },
+  kicker: {
+    textTransform: 'uppercase',
+    letterSpacing: 1.2,
+    fontSize: 11,
+  },
+  nextName: {
+    fontSize: 17,
+  },
+  remaining: {
+    letterSpacing: 0.3,
+  },
   track: {
-    height: 6,
-    borderRadius: 3,
+    height: 10,
+    borderRadius: 5,
     overflow: 'hidden',
   },
   fill: {
     height: '100%',
-    borderRadius: 3,
+    borderRadius: 5,
+    minWidth: 4,
   },
-  label: {
-    textAlign: 'center',
+  milestone: {
+    fontSize: 13,
   },
 });

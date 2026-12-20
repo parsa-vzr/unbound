@@ -1,10 +1,9 @@
-import { router } from 'expo-router';
 import { Fragment, memo, useCallback, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { ElapsedTimer } from '@/components/ElapsedTimer';
+import { HomeBottomPanel } from '@/components/HomeBottomPanel';
 import { HomeMenu } from '@/components/HomeMenu';
 import { JourneyGate } from '@/components/journey-gate';
 import { PixelCharacter } from '@/components/PixelCharacter';
@@ -15,7 +14,6 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useJourney } from '@/context/journey-context';
-import { useTheme } from '@/hooks/use-theme';
 import { useRelapseCountdown } from '@/hooks/use-relapse-countdown';
 import { useRankIndex } from '@/hooks/use-rank-index';
 import { useRankUnlock } from '@/hooks/use-rank-unlock';
@@ -35,7 +33,6 @@ const CharacterStage = memo(function CharacterStage({
 });
 
 export default function HomeScreen() {
-  const theme = useTheme();
   const { journey, renameHabit, resetJourney } = useJourney();
   const finishRelapse = useCallback(async () => {
     await resetJourney(Date.now());
@@ -68,7 +65,7 @@ export default function HomeScreen() {
       {journey && rank ? (
       <Fragment>
       <ThemedView style={styles.container}>
-        <SafeAreaView style={styles.safe}>
+        <SafeAreaView style={styles.safe} edges={['top']}>
           <View style={styles.header}>
             <View style={styles.headerSpacer} />
             <HomeMenu
@@ -87,20 +84,13 @@ export default function HomeScreen() {
               {journey.habitName}
             </ThemedText>
           </Animated.View>
-
-          <ElapsedTimer
-            startedAtMs={journey.startedAtMs}
-            displayElapsedMs={displayElapsedMs}
-          />
-
-          <Pressable
-            accessibilityRole="button"
-            disabled={isRelapsing}
-            onPress={() => router.push('/collection')}
-            style={[styles.collectionBtn, { backgroundColor: theme.backgroundElement }]}>
-            <ThemedText type="smallBold">Collection</ThemedText>
-          </Pressable>
         </SafeAreaView>
+
+        <HomeBottomPanel
+          startedAtMs={journey.startedAtMs}
+          displayElapsedMs={displayElapsedMs}
+          collectionDisabled={isRelapsing}
+        />
       </ThemedView>
 
       {pendingRank && !isRelapsing ? (
@@ -137,7 +127,7 @@ const styles = StyleSheet.create({
   },
   header: {
     flexDirection: 'row',
-    justifyContent: 'flex-end',
+    justifyContent: 'space-between',
     alignItems: 'center',
   },
   headerSpacer: { flex: 1 },
@@ -158,12 +148,5 @@ const styles = StyleSheet.create({
   habit: {
     textAlign: 'center',
     paddingHorizontal: Spacing.four,
-  },
-  collectionBtn: {
-    alignSelf: 'center',
-    paddingVertical: Spacing.three,
-    paddingHorizontal: Spacing.five,
-    marginBottom: Spacing.three,
-    borderRadius: 999,
   },
 });
