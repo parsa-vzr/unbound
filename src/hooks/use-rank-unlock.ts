@@ -4,12 +4,12 @@ import { RANKS } from '@/data/ranks';
 import { useJourney } from '@/context/journey-context';
 import { getCurrentRankIndex, getElapsedMs } from '@/lib/progression';
 
-export function useRankUnlock(startedAtMs: number) {
+export function useRankUnlock(startedAtMs: number | undefined) {
   const { journey, acknowledgeRank } = useJourney();
   const [pendingIndex, setPendingIndex] = useState<number | null>(null);
 
   useEffect(() => {
-    if (!journey) {
+    if (!journey || startedAtMs === undefined) {
       return;
     }
 
@@ -34,7 +34,8 @@ export function useRankUnlock(startedAtMs: number) {
     setPendingIndex(null);
   };
 
-  const pendingRank = pendingIndex !== null ? RANKS[pendingIndex] : null;
+  const pendingRank =
+    startedAtMs === undefined || pendingIndex === null ? null : RANKS[pendingIndex];
 
   return { pendingRank, dismissUnlock: dismiss };
 }

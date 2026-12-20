@@ -26,7 +26,7 @@ export function CharacterPreviewModal({
       <Pressable style={styles.backdrop} onPress={onClose}>
         <Pressable onPress={(e) => e.stopPropagation()}>
           <ThemedView type="backgroundElement" style={styles.card}>
-            <PixelCharacter pattern={rank.pattern} palette={rank.palette} size={14 * 10} />
+            <PixelCharacter characterId={rank.id} size={280} />
             <ThemedText type="subtitle" style={styles.name}>
               {rank.name}
             </ThemedText>

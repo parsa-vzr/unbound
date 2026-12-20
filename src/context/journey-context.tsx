@@ -36,11 +36,20 @@ export function JourneyProvider({ children }: PropsWithChildren) {
     let cancelled = false;
 
     (async () => {
-      const stored = await loadJourney();
-      if (!cancelled) {
-        setJourney(stored);
-        setHydrated(true);
-        await SplashScreen.hideAsync();
+      try {
+        const stored = await loadJourney();
+        if (!cancelled) {
+          setJourney(stored);
+        }
+      } catch {
+        if (!cancelled) {
+          setJourney(null);
+        }
+      } finally {
+        if (!cancelled) {
+          setHydrated(true);
+          await SplashScreen.hideAsync().catch(() => {});
+        }
       }
     })();
 

@@ -10,10 +10,13 @@ import { formatElapsedParts, pad2, padDays } from '@/lib/format-elapsed';
 
 type ElapsedTimerProps = {
   startedAtMs: number;
+  /** When set, shows this elapsed value instead of live time (e.g. relapse count-back). */
+  displayElapsedMs?: number | null;
 };
 
-function ElapsedTimerInner({ startedAtMs }: ElapsedTimerProps) {
-  const elapsedMs = useElapsedMs(startedAtMs);
+function ElapsedTimerInner({ startedAtMs, displayElapsedMs }: ElapsedTimerProps) {
+  const liveElapsedMs = useElapsedMs(startedAtMs, displayElapsedMs == null);
+  const elapsedMs = displayElapsedMs ?? liveElapsedMs;
   const { days, hours, minutes, seconds } = formatElapsedParts(elapsedMs);
   const { progress, nextIndex } = progressToNextRank(elapsedMs);
 

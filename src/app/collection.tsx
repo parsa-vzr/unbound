@@ -26,12 +26,10 @@ export default function CollectionScreen() {
 
   const data = useMemo(() => RANKS, []);
 
-  if (!journey) {
-    return null;
-  }
-
   return (
     <JourneyGate>
+      {journey ? (
+      <>
       <ThemedView style={styles.container}>
         <SafeAreaView style={styles.safe}>
           <View style={styles.header}>
@@ -62,10 +60,9 @@ export default function CollectionScreen() {
                   }}
                   style={[styles.cell, { width: cellWidth }]}>
                   <PixelCharacter
-                    pattern={item.pattern}
-                    palette={item.palette}
+                    characterId={item.id}
                     locked={!unlocked}
-                    size={cellWidth * 0.72}
+                    size={cellWidth * 0.85}
                   />
                   {unlocked ? (
                     <ThemedText type="small" numberOfLines={2} style={styles.cellLabel}>
@@ -90,6 +87,8 @@ export default function CollectionScreen() {
           visible={preview !== null}
           onClose={() => setPreview(null)}
         />
+      ) : null}
+      </>
       ) : null}
     </JourneyGate>
   );

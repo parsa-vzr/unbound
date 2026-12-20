@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { memo, useState } from 'react';
+import { Fragment, memo, useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -16,9 +16,10 @@ import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useJourney } from '@/context/journey-context';
 import { useTheme } from '@/hooks/use-theme';
+import { useRelapseCountdown } from '@/hooks/use-relapse-countdown';
 import { useRankIndex } from '@/hooks/use-rank-index';
 import { useRankUnlock } from '@/hooks/use-rank-unlock';
-import { getRankByIndex } from '@/lib/progression';
+import { getCurrentRankIndex, getElapsedMs, getRankByIndex } from '@/lib/progression';
 
 const CharacterStage = memo(function CharacterStage({
   rankIndex,
@@ -28,7 +29,7 @@ const CharacterStage = memo(function CharacterStage({
   const rank = getRankByIndex(rankIndex);
   return (
     <View style={styles.characterWrap}>
-      <PixelCharacter pattern={rank.pattern} palette={rank.palette} size={14 * 8} />
+      <PixelCharacter characterId={rank.id} size={248} />
     </View>
   );
 });
@@ -36,30 +37,36 @@ const CharacterStage = memo(function CharacterStage({
 export default function HomeScreen() {
   const theme = useTheme();
   const { journey, renameHabit, resetJourney } = useJourney();
-  const rankIndex = useRankIndex(journey?.startedAtMs ?? 0);
-  const { pendingRank, dismissUnlock } = useRankUnlock(journey?.startedAtMs ?? 0);
+  const finishRelapse = useCallback(async () => {
+    await resetJourney(Date.now());
+  }, [resetJourney]);
+  const { displayElapsedMs, isRelapsing, startRelapse } = useRelapseCountdown(finishRelapse);
+
+  const liveRankIndex = useRankIndex(journey?.startedAtMs ?? 0);
+  const rankIndex =
+    displayElapsedMs != null
+      ? getCurrentRankIndex(displayElapsedMs)
+      : liveRankIndex;
+  const { pendingRank, dismissUnlock } = useRankUnlock(
+    isRelapsing || !journey ? undefined : journey.startedAtMs,
+  );
 
   const [renameOpen, setRenameOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
-  const [resetFading, setResetFading] = useState(false);
 
-  if (!journey) {
-    return null;
-  }
+  const rank = journey ? getRankByIndex(rankIndex) : null;
 
-  const rank = getRankByIndex(rankIndex);
-
-  const handleReset = async () => {
-    setResetFading(true);
-    await resetJourney(Date.now());
-    setTimeout(() => {
-      setResetFading(false);
-      setResetOpen(false);
-    }, 520);
+  const beginRelapse = () => {
+    if (!journey) {
+      return;
+    }
+    startRelapse(getElapsedMs(journey.startedAtMs));
   };
 
   return (
     <JourneyGate>
+      {journey && rank ? (
+      <Fragment>
       <ThemedView style={styles.container}>
         <SafeAreaView style={styles.safe}>
           <View style={styles.header}>
@@ -67,6 +74,7 @@ export default function HomeScreen() {
             <HomeMenu
               onRename={() => setRenameOpen(true)}
               onReset={() => setResetOpen(true)}
+              disabled={isRelapsing}
             />
           </View>
 
@@ -80,10 +88,14 @@ export default function HomeScreen() {
             </ThemedText>
           </Animated.View>
 
-          <ElapsedTimer startedAtMs={journey.startedAtMs} />
+          <ElapsedTimer
+            startedAtMs={journey.startedAtMs}
+            displayElapsedMs={displayElapsedMs}
+          />
 
           <Pressable
             accessibilityRole="button"
+            disabled={isRelapsing}
             onPress={() => router.push('/collection')}
             style={[styles.collectionBtn, { backgroundColor: theme.backgroundElement }]}>
             <ThemedText type="smallBold">Collection</ThemedText>
@@ -91,7 +103,7 @@ export default function HomeScreen() {
         </SafeAreaView>
       </ThemedView>
 
-      {pendingRank ? (
+      {pendingRank && !isRelapsing ? (
         <RankUnlockModal
           rank={pendingRank}
           visible
@@ -108,10 +120,11 @@ export default function HomeScreen() {
 
       <ResetJourneyModal
         visible={resetOpen}
-        fadingOut={resetFading}
         onClose={() => setResetOpen(false)}
-        onConfirm={handleReset}
+        onConfirm={beginRelapse}
       />
+      </Fragment>
+      ) : null}
     </JourneyGate>
   );
 }

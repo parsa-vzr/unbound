@@ -9,9 +9,10 @@ import { useTheme } from '@/hooks/use-theme';
 type HomeMenuProps = {
   onRename: () => void;
   onReset: () => void;
+  disabled?: boolean;
 };
 
-export function HomeMenu({ onRename, onReset }: HomeMenuProps) {
+export function HomeMenu({ onRename, onReset, disabled = false }: HomeMenuProps) {
   const theme = useTheme();
   const [open, setOpen] = useState(false);
 
@@ -21,9 +22,10 @@ export function HomeMenu({ onRename, onReset }: HomeMenuProps) {
   <>
     <Pressable
       accessibilityLabel="Menu"
+      disabled={disabled}
       hitSlop={12}
       onPress={() => setOpen(true)}
-      style={styles.trigger}>
+      style={[styles.trigger, disabled && styles.triggerDisabled]}>
       <ThemedText type="subtitle" style={styles.dots}>
         ⋮
       </ThemedText>
@@ -64,6 +66,9 @@ export function HomeMenu({ onRename, onReset }: HomeMenuProps) {
 const styles = StyleSheet.create({
   trigger: {
     padding: Spacing.two,
+  },
+  triggerDisabled: {
+    opacity: 0.35,
   },
   dots: {
     lineHeight: 28,

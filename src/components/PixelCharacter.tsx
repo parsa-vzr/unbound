@@ -1,58 +1,42 @@
-import { memo, useMemo } from 'react';
+import { Image } from 'expo-image';
+import { memo } from 'react';
 import { StyleSheet, View, type ViewStyle } from 'react-native';
 
-import type { PixelGrid } from '@/data/ranks';
+import { getCharacterImage } from '@/data/character-images';
 import { useTheme } from '@/hooks/use-theme';
 
-const CELL = 6;
-
 type PixelCharacterProps = {
-  pattern: PixelGrid;
-  palette: [string, string, string];
+  characterId: string;
   locked?: boolean;
   size?: number;
   style?: ViewStyle;
 };
 
 function PixelCharacterInner({
-  pattern,
-  palette,
+  characterId,
   locked = false,
-  size = 14 * CELL,
+  size = 200,
   style,
 }: PixelCharacterProps) {
   const theme = useTheme();
-  const scale = size / (pattern[0]?.length ?? 14) / CELL;
-
-  const colors = useMemo(() => {
-    if (locked) {
-      return [theme.backgroundSelected, theme.textSecondary, theme.backgroundElement] as const;
-    }
-    return palette;
-  }, [locked, palette, theme]);
 
   return (
-    <View style={[styles.wrap, { width: size, height: pattern.length * CELL * scale }, style]}>
-      {pattern.map((row, y) => (
-        <View key={`r-${y}`} style={styles.row}>
-          {row.map((cell, x) => {
-            if (cell === 0) {
-              return <View key={`c-${x}`} style={{ width: CELL * scale, height: CELL * scale }} />;
-            }
-            const idx = Math.min(cell - 1, 2);
-            return (
-              <View
-                key={`c-${x}`}
-                style={{
-                  width: CELL * scale,
-                  height: CELL * scale,
-                  backgroundColor: colors[idx],
-                }}
-              />
-            );
-          })}
-        </View>
-      ))}
+    <View style={[styles.wrap, { width: size, height: size }, style]}>
+      <Image
+        source={getCharacterImage(characterId)}
+        style={[
+          styles.image,
+          locked
+            ? {
+                opacity: 0.14,
+                tintColor: theme.textSecondary,
+              }
+            : null,
+        ]}
+        contentFit="contain"
+        transition={locked ? 0 : 120}
+        cachePolicy="memory-disk"
+      />
     </View>
   );
 }
@@ -64,7 +48,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  row: {
-    flexDirection: 'row',
+  image: {
+    width: '100%',
+    height: '100%',
   },
 });

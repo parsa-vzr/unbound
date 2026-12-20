@@ -28,7 +28,7 @@ export function RankUnlockModal({ rank, visible, onDismiss }: RankUnlockModalPro
             <ThemedText type="smallBold" style={[styles.badge, { color: theme.accent }]}>
               NEW RANK
             </ThemedText>
-            <PixelCharacter pattern={rank.pattern} palette={rank.palette} size={14 * 11} />
+            <PixelCharacter characterId={rank.id} size={300} />
             <ThemedText type="subtitle" style={styles.name}>
               {rank.name}
             </ThemedText>
