@@ -1,4 +1,3 @@
-import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import { router } from 'expo-router';
 import { useState } from 'react';
 import {
@@ -13,6 +12,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { JourneyGate } from '@/components/journey-gate';
 import { PrimaryButton } from '@/components/primary-button';
+import { openAndroidStartPicker, StartDatePicker } from '@/components/StartDatePicker';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
@@ -29,18 +29,15 @@ export default function SetupScreen() {
   const [habitName, setHabitName] = useState('');
   const [startMode, setStartMode] = useState<StartMode>('now');
   const [pickedDate, setPickedDate] = useState(() => new Date(Date.now() - 86_400_000));
-  const [showPicker, setShowPicker] = useState(Platform.OS === 'android');
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
 
   const canContinueHabit = habitName.trim().length > 0;
 
-  const onPickerChange = (_event: DateTimePickerEvent, date?: Date) => {
+  const choosePastStart = () => {
+    setStartMode('past');
     if (Platform.OS === 'android') {
-      setShowPicker(false);
-    }
-    if (date) {
-      setPickedDate(date);
+      openAndroidStartPicker(pickedDate, setPickedDate);
     }
   };
 
@@ -123,23 +120,12 @@ export default function SetupScreen() {
                   <ModeChip
                     label="Earlier date"
                     selected={startMode === 'past'}
-                    onPress={() => {
-                      setStartMode('past');
-                      if (Platform.OS === 'android') {
-                        setShowPicker(true);
-                      }
-                    }}
+                    onPress={choosePastStart}
                   />
                 </View>
 
-                {startMode === 'past' && (showPicker || Platform.OS === 'ios') ? (
-                  <DateTimePicker
-                    value={pickedDate}
-                    mode="datetime"
-                    maximumDate={new Date()}
-                    onChange={onPickerChange}
-                    display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                  />
+                {startMode === 'past' ? (
+                  <StartDatePicker value={pickedDate} onChange={setPickedDate} />
                 ) : null}
 
                 {error ? (
