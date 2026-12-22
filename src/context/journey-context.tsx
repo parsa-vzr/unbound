@@ -15,7 +15,7 @@ import {
   saveJourney,
   type JourneyRecord,
 } from '@/lib/journey-storage';
-import { validateStartDate } from '@/lib/progression';
+import { getCurrentRankIndex, getElapsedMs, validateStartDate } from '@/lib/progression';
 
 type JourneyContextValue = {
   hydrated: boolean;
@@ -39,7 +39,14 @@ export function JourneyProvider({ children }: PropsWithChildren) {
       try {
         const stored = await loadJourney();
         if (!cancelled) {
-          setJourney(stored);
+          if (stored && stored.lastCelebratedRankIndex < 0) {
+            const currentRank = getCurrentRankIndex(getElapsedMs(stored.startedAtMs));
+            const next = { ...stored, lastCelebratedRankIndex: currentRank };
+            await saveJourney(next);
+            setJourney(next);
+          } else {
+            setJourney(stored);
+          }
         }
       } catch {
         if (!cancelled) {
@@ -81,7 +88,7 @@ export function JourneyProvider({ children }: PropsWithChildren) {
         habitName: trimmed,
         startedAtMs,
         hasCompletedOnboarding: true,
-        lastCelebratedRankIndex: -1,
+        lastCelebratedRankIndex: getCurrentRankIndex(getElapsedMs(startedAtMs)),
       };
       await persist(record);
     },
@@ -110,7 +117,7 @@ export function JourneyProvider({ children }: PropsWithChildren) {
         habitName,
         startedAtMs,
         hasCompletedOnboarding: true,
-        lastCelebratedRankIndex: 0,
+        lastCelebratedRankIndex: getCurrentRankIndex(getElapsedMs(startedAtMs)),
       };
       await persist(record);
     },
