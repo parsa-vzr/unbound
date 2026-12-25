@@ -32,9 +32,9 @@ function RankProgressInner({ progress, nextRankIndex, elapsedMs }: RankProgressP
   const remainingDays = remainingMs / MS_PER_DAY;
 
   const remainingLabel =
-    remainingDays >= 1
+    remainingMs > MS_PER_DAY
       ? `${Math.ceil(remainingDays)}d left`
-      : `${Math.ceil(remainingMs / (60 * 60 * 1000))}h left`;
+      : `${Math.max(1, Math.ceil(remainingMs / (60 * 60 * 1000)))}h left`;
 
   const progressPct = Math.min(100, Math.max(0, progress * 100));
 

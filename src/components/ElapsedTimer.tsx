@@ -10,27 +10,32 @@ import { formatElapsedParts, pad2, padDays } from '@/lib/format-elapsed';
 
 type ElapsedTimerProps = {
   startedAtMs: number;
-  /** When set, shows this elapsed value instead of live time (e.g. relapse count-back). */
-  displayElapsedMs?: number | null;
 };
 
-function ElapsedTimerInner({ startedAtMs, displayElapsedMs }: ElapsedTimerProps) {
-  const liveElapsedMs = useElapsedMs(startedAtMs, displayElapsedMs == null);
-  const elapsedMs = displayElapsedMs ?? liveElapsedMs;
+function ElapsedTimerInner({ startedAtMs }: ElapsedTimerProps) {
+  const elapsedMs = useElapsedMs(startedAtMs);
   const { days, hours, minutes, seconds } = formatElapsedParts(elapsedMs);
   const { progress, nextIndex } = progressToNextRank(elapsedMs);
 
+  const showDays = days > 0;
+
   return (
     <View style={styles.wrap}>
-      <View style={styles.daysRow}>
-        <ThemedText style={styles.days}>{padDays(days)}</ThemedText>
-        <ThemedText themeColor="textSecondary" style={styles.daysLabel}>
-          DAYS
-        </ThemedText>
+      {showDays ? (
+        <View style={styles.daysRow}>
+          <ThemedText style={styles.days}>{padDays(days)}</ThemedText>
+          <ThemedText themeColor="textSecondary" style={styles.daysLabel}>
+            DAYS
+          </ThemedText>
+        </View>
+      ) : null}
+      <View style={styles.hmsRow}>
+        <ThemedText style={showDays ? styles.hms : styles.hmsHero}>{pad2(hours)}</ThemedText>
+        <ThemedText style={showDays ? styles.hmsSep : styles.hmsHeroSep}>:</ThemedText>
+        <ThemedText style={showDays ? styles.hms : styles.hmsHero}>{pad2(minutes)}</ThemedText>
+        <ThemedText style={showDays ? styles.hmsSep : styles.hmsHeroSep}>:</ThemedText>
+        <ThemedText style={showDays ? styles.hms : styles.hmsHero}>{pad2(seconds)}</ThemedText>
       </View>
-      <ThemedText style={styles.hms}>
-        {pad2(hours)} : {pad2(minutes)} : {pad2(seconds)}
-      </ThemedText>
       <RankProgress progress={progress} nextRankIndex={nextIndex} elapsedMs={elapsedMs} />
     </View>
   );
@@ -60,11 +65,37 @@ const styles = StyleSheet.create({
     fontWeight: '700',
     letterSpacing: 4,
   },
+  hmsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+  },
   hms: {
     fontSize: 18,
+    lineHeight: 24,
     fontFamily: Fonts.mono,
     fontWeight: '500',
-    letterSpacing: 2,
     opacity: 0.85,
+  },
+  hmsSep: {
+    fontSize: 18,
+    lineHeight: 24,
+    fontFamily: Fonts.mono,
+    fontWeight: '500',
+    opacity: 0.55,
+  },
+  hmsHero: {
+    fontSize: 40,
+    lineHeight: 46,
+    fontFamily: Fonts.mono,
+    fontWeight: '700',
+  },
+  hmsHeroSep: {
+    fontSize: 40,
+    lineHeight: 46,
+    fontFamily: Fonts.mono,
+    fontWeight: '700',
+    opacity: 0.55,
   },
 });

@@ -1,16 +1,19 @@
 {
   "expo": {
-    "name": "unbound",
+    "name": "Unbound",
     "slug": "unbound",
+    "description": "Track how long you have stayed free from a habit. Level up through meme ranks.",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "unbound",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/icon.png",
+      "bundleIdentifier": "com.anonymous.unbound"
     },
     "android": {
+      "icon": "./assets/images/icon.png",
       "adaptiveIcon": {
         "backgroundColor": "#000000",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -22,7 +25,10 @@
     },
     "web": {
       "output": "server",
-      "favicon": "./assets/images/favicon.png"
+      "favicon": "./assets/images/favicon.png",
+      "name": "Unbound",
+      "shortName": "Unbound",
+      "description": "Track how long you have stayed free from a habit. Level up through meme ranks."
     },
     "plugins": [
       "expo-router",
@@ -31,7 +37,7 @@
         {
           "backgroundColor": "#000000",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 200
         }
       ],
       "@react-native-community/datetimepicker",

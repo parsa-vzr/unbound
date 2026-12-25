@@ -14,10 +14,9 @@ import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
 import { Spacing } from '@/constants/theme';
 import { useJourney } from '@/context/journey-context';
-import { useRelapseCountdown } from '@/hooks/use-relapse-countdown';
 import { useRankIndex } from '@/hooks/use-rank-index';
 import { useRankUnlock } from '@/hooks/use-rank-unlock';
-import { getCurrentRankIndex, getElapsedMs, getRankByIndex } from '@/lib/progression';
+import { getRankByIndex } from '@/lib/progression';
 
 const CharacterStage = memo(function CharacterStage({
   rankIndex,
@@ -34,31 +33,17 @@ const CharacterStage = memo(function CharacterStage({
 
 export default function HomeScreen() {
   const { journey, renameHabit, resetJourney } = useJourney();
-  const finishRelapse = useCallback(async () => {
-    await resetJourney(Date.now());
-  }, [resetJourney]);
-  const { displayElapsedMs, isRelapsing, startRelapse } = useRelapseCountdown(finishRelapse);
-
-  const liveRankIndex = useRankIndex(journey?.startedAtMs ?? 0);
-  const rankIndex =
-    displayElapsedMs != null
-      ? getCurrentRankIndex(displayElapsedMs)
-      : liveRankIndex;
-  const { pendingRank, dismissUnlock } = useRankUnlock(
-    isRelapsing || !journey ? undefined : journey.startedAtMs,
-  );
+  const rankIndex = useRankIndex(journey?.startedAtMs ?? 0);
+  const { pendingRank, dismissUnlock } = useRankUnlock(journey?.startedAtMs);
 
   const [renameOpen, setRenameOpen] = useState(false);
   const [resetOpen, setResetOpen] = useState(false);
 
   const rank = journey ? getRankByIndex(rankIndex) : null;
 
-  const beginRelapse = () => {
-    if (!journey) {
-      return;
-    }
-    startRelapse(getElapsedMs(journey.startedAtMs));
-  };
+  const confirmReset = useCallback(async () => {
+    await resetJourney(Date.now());
+  }, [resetJourney]);
 
   return (
     <JourneyGate>
@@ -71,7 +56,6 @@ export default function HomeScreen() {
             <HomeMenu
               onRename={() => setRenameOpen(true)}
               onReset={() => setResetOpen(true)}
-              disabled={isRelapsing}
             />
           </View>
 
@@ -86,14 +70,10 @@ export default function HomeScreen() {
           </Animated.View>
         </SafeAreaView>
 
-        <HomeBottomPanel
-          startedAtMs={journey.startedAtMs}
-          displayElapsedMs={displayElapsedMs}
-          collectionDisabled={isRelapsing}
-        />
+        <HomeBottomPanel startedAtMs={journey.startedAtMs} />
       </ThemedView>
 
-      {pendingRank && !isRelapsing ? (
+      {pendingRank ? (
         <RankUnlockModal
           rank={pendingRank}
           visible
@@ -111,7 +91,7 @@ export default function HomeScreen() {
       <ResetJourneyModal
         visible={resetOpen}
         onClose={() => setResetOpen(false)}
-        onConfirm={beginRelapse}
+        onConfirm={confirmReset}
       />
       </Fragment>
       ) : null}
@@ -143,7 +123,9 @@ const styles = StyleSheet.create({
   },
   rankName: {
     fontSize: 22,
+    lineHeight: 28,
     letterSpacing: 0.5,
+    textAlign: 'center',
   },
   habit: {
     textAlign: 'center',

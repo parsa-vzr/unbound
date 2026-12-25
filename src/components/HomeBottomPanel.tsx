@@ -10,15 +10,9 @@ import { useTheme } from '@/hooks/use-theme';
 
 type HomeBottomPanelProps = {
   startedAtMs: number;
-  displayElapsedMs?: number | null;
-  collectionDisabled?: boolean;
 };
 
-export function HomeBottomPanel({
-  startedAtMs,
-  displayElapsedMs,
-  collectionDisabled,
-}: HomeBottomPanelProps) {
+export function HomeBottomPanel({ startedAtMs }: HomeBottomPanelProps) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
 
@@ -34,17 +28,16 @@ export function HomeBottomPanel({
       ]}>
       <View style={[styles.handle, { backgroundColor: theme.backgroundSelected }]} />
 
-      <ElapsedTimer startedAtMs={startedAtMs} displayElapsedMs={displayElapsedMs} />
+      <ElapsedTimer startedAtMs={startedAtMs} />
 
       <Pressable
         accessibilityRole="button"
-        disabled={collectionDisabled}
         onPress={() => router.push('/collection')}
         style={({ pressed }) => [
           styles.collection,
           {
             backgroundColor: theme.text,
-            opacity: collectionDisabled ? 0.45 : pressed ? 0.88 : 1,
+            opacity: pressed ? 0.88 : 1,
           },
         ]}>
         <ThemedText type="smallBold" style={{ color: theme.background }}>
