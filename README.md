@@ -1,5 +1,7 @@
 # Unbound
 
+<img width="100%" height="auto" alt="app-preview" src="https://github.com/user-attachments/assets/04387370-196e-445f-a432-a65e9c3a0737" />
+
 Track how long you stay free from a habit, level up through ranks, and collect trophies.
 
 ## Features
